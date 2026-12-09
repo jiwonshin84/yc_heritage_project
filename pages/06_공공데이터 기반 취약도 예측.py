@@ -1793,9 +1793,28 @@ try:
         metadata,
     ) = load_model_assets()
 except Exception as e:
-    st.error(
-        f"❌ 모델 로드 실패: {e}"
-    )
+    import sys
+    import sklearn
+    import scipy
+    import traceback
+
+    st.error(f"❌ 모델 로드 실패: {e}")
+
+    st.subheader("라이브러리 버전 확인")
+
+    st.json({
+        "Python": sys.version,
+        "scikit-learn": sklearn.__version__,
+        "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "joblib": joblib.__version__,
+        "pandas": pd.__version__,
+        "streamlit": st.__version__,
+    })
+
+    st.subheader("상세 오류 메시지")
+    st.code(traceback.format_exc())
+
     st.stop()
 
 
