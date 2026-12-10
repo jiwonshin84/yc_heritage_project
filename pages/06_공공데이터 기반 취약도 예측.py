@@ -1797,10 +1797,11 @@ except Exception as e:
     import sklearn
     import scipy
     import traceback
+    import warnings
 
     st.error(f"❌ 모델 로드 실패: {e}")
 
-    st.subheader("라이브러리 버전 확인")
+    st.subheader("현재 라이브러리 버전")
 
     st.json({
         "Python": sys.version,
@@ -1811,6 +1812,38 @@ except Exception as e:
         "pandas": pd.__version__,
         "streamlit": st.__version__,
     })
+
+    st.subheader("기존 모델 저장 버전 확인")
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+
+        try:
+            joblib.load(BUNDLE_PATH)
+        except Exception:
+            pass
+
+    found_versions = set()
+
+    for warning in caught:
+        original_version = getattr(
+            warning.message,
+            "original_sklearn_version",
+            None
+        )
+
+        if original_version:
+            found_versions.add(original_version)
+
+        st.write(str(warning.message))
+
+    if found_versions:
+        st.success(
+            "기존 모델 학습 버전: "
+            + ", ".join(sorted(found_versions))
+        )
+    else:
+        st.warning("모델 학습 버전을 자동 확인하지 못했습니다.")
 
     st.subheader("상세 오류 메시지")
     st.code(traceback.format_exc())
